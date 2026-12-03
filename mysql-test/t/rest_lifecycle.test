@@ -4,6 +4,15 @@
 --exec curl -s -o /dev/null -w "%{http_code}" "http://localhost:$REST_PORT/customers"
 --echo ""
 
+# C1b: Every accepted connection adds one to connections_total.
+--let $conn_before = `SELECT VARIABLE_VALUE FROM performance_schema.global_status WHERE VARIABLE_NAME = 'vsql_rest.connections_total'`
+--exec curl -s -o /dev/null "http://localhost:$REST_PORT/customers"
+--exec curl -s -o /dev/null "http://localhost:$REST_PORT/customers"
+--exec curl -s -o /dev/null "http://localhost:$REST_PORT/customers"
+--disable_query_log
+--eval SELECT VARIABLE_VALUE - $conn_before AS connections_added FROM performance_schema.global_status WHERE VARIABLE_NAME = 'vsql_rest.connections_total'
+--enable_query_log
+
 # C2: Server stops accepting connections after vsql_rest_enabled = OFF.
 SET GLOBAL vsql_rest.vsql_rest_enabled = OFF;
 --sleep 0.8

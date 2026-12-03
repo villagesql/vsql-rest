@@ -274,12 +274,14 @@ static vef_next_wakeup_t rest_worker(vef_wakeup_reason_t reason,
       try {
         g_accept_thread = std::thread(vsql_rest::accept_loop,
                                       g_listen_fd, nullptr,
-                                      g_queue, &g_running);
+                                      g_queue, &g_running,
+                                      &g_connections_total);
         if (g_ssl_listen_fd >= 0) {
           g_ssl_accept_thread = std::thread(vsql_rest::accept_loop,
                                             g_ssl_listen_fd,
                                             g_tls_ctx.get(),
-                                            g_queue, &g_running);
+                                            g_queue, &g_running,
+                                            &g_connections_total);
         }
       } catch (const std::exception &e) {
         fprintf(stderr, "[vsql_rest] failed to start accept thread: %s\n",

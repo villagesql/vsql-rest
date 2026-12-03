@@ -43,13 +43,16 @@ bool drain_connections();
 // pushes it onto the queue, waits for the response, and sends it back.
 // ssl_ctx may be null for plain HTTP.
 // Runs until running is set to false OR listen_fd is closed.
+// Adds one to *connections_total for every connection accepted, including
+// one refused because the connection cap is reached.
 //
 // The queue is held by shared_ptr because the detached connection threads
 // outlive this call: they are never joined, so they must keep the queue alive
 // themselves rather than rely on the caller's reference.
 void accept_loop(int listen_fd, SSL_CTX* ssl_ctx,
                  std::shared_ptr<RequestQueue> queue,
-                 std::atomic<bool>* running);
+                 std::atomic<bool>* running,
+                 long long* connections_total);
 
 }  // namespace vsql_rest
 

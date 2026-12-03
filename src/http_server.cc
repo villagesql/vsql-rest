@@ -350,7 +350,8 @@ bool drain_connections() {
 
 void accept_loop(int listen_fd, SSL_CTX* ssl_ctx,
                  std::shared_ptr<RequestQueue> queue,
-                 std::atomic<bool>* running) {
+                 std::atomic<bool>* running,
+                 long long* connections_total) {
   while (running->load(std::memory_order_relaxed)) {
     struct sockaddr_in client_addr{};
     socklen_t addr_len = sizeof(client_addr);
@@ -361,6 +362,9 @@ void accept_loop(int listen_fd, SSL_CTX* ssl_ctx,
       // listen_fd was closed (DISABLE wakeup) or transient error.
       break;
     }
+    // The HTTP and HTTPS accept threads share the counter, and the status
+    // var ABI takes a plain long long*, so it cannot be a std::atomic.
+    __atomic_add_fetch(connections_total, 1, __ATOMIC_RELAXED);
 
     struct timeval tv{kReadTimeoutSeconds, 0};
     setsockopt(client_fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));

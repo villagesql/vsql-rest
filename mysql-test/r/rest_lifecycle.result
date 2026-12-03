@@ -30,6 +30,8 @@ SET GLOBAL vsql_rest.schema = 'test_rest';
 SET GLOBAL vsql_rest.schema_ttl = 2;
 SET GLOBAL vsql_rest.vsql_rest_enabled = ON;
 200""
+connections_added
+3
 SET GLOBAL vsql_rest.vsql_rest_enabled = OFF;
 000connection refused
 ""
