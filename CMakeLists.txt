@@ -94,11 +94,13 @@ if(VSQL_VALGRIND)
     endif()
 endif()
 
-# The four preview capabilities this extension uses (thread_worker, sql_query,
-# sys_var, status_var) are all present in the stable include tree as of
-# stable_sdk/v5, so the framework-provided include path alone is enough; no
-# include-dev override is needed to reach them.
+# Build against include-dev, the preview headers of the server this SDK came
+# from. The stable tree is a frozen snapshot, and a preview capability can move
+# past it: the sys_var descriptor in stable_sdk/v5 no longer matches the one a
+# current server accepts, so INSTALL EXTENSION fails with "no matching ABI
+# version for capability 'vsql::sys_var'".
 target_include_directories(vsql_rest PRIVATE
+    "${VillageSQL_PREFIX}/include-dev"
     "${VillageSQLExtensionFramework_INCLUDE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/third_party"

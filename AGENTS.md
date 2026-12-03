@@ -111,9 +111,8 @@ directly from request input.
 ## Preview APIs in use
 
 All four are from `villagesql/preview/`. Their API and ABI may change between
-VillageSQL releases. All four are present in the stable include tree as of
-stable_sdk/v5, so building needs only the framework-provided include path
-(handled by CMakeLists.txt) — no `include-dev/` override.
+VillageSQL releases. The build uses the SDK's `include-dev/` headers; the
+comment above `target_include_directories` in `CMakeLists.txt` says why.
 
 - `preview/thread_worker` — background server loop
 - `preview/sql_query` — execute SQL from thread_worker context
