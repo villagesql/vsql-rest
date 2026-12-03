@@ -66,7 +66,7 @@ and closed via RAII at callback exit.
 
 **SQL injection prevention**: `sql_query` executes string SQL with no parameter
 binding. All user-supplied values are escaped before interpolation. Column and
-table names are validated against the schema cache whitelist — never interpolated
+table names are validated against the schema cache allowlist — never interpolated
 directly from request input.
 
 ## Source files
@@ -81,24 +81,16 @@ directly from request input.
 | `src/json_emit.cc` / `.h` | Result rows → JSON array serialization |
 | `src/schema_cache.cc` / `.h` | INFORMATION_SCHEMA introspection, FK graph, TTL refresh |
 | `src/request_queue.cc` / `.h` | Thread-safe request/response queue + pipe signal |
-| `src/third_party/picohttpparser.h` | MIT HTTP/1.1 parser (~500 lines, header-only) |
+| `src/third_party/picohttpparser.c` / `.h` | MIT HTTP/1.1 parser, compiled by `CMakeLists.txt` |
 | `src/third_party/json.hpp` | nlohmann/json single-header for request body parsing |
 
 ## Sys vars
 
-| Variable | Type | Default | Purpose |
-|---|---|---|---|
-| `vsql_rest.vsql_rest_enabled` | BOOL | ON | Start/stop the server (thread_worker control var) |
-| `vsql_rest.port` | INT | 3000 | HTTP listen port (0 = OS-assigned) |
-| `vsql_rest.ssl_port` | INT | 3443 | HTTPS listen port (0 = OS-assigned) |
-| `vsql_rest.ssl_cert` | STR | `""` | Path to TLS cert file |
-| `vsql_rest.ssl_key` | STR | `""` | Path to TLS key file |
-| `vsql_rest.schema` | STR | `""` | Exposed database schema |
-| `vsql_rest.require_auth` | BOOL | OFF | Require JWT on all requests |
-| `vsql_rest.jwt_secret` | STR | `""` | HMAC secret for HS256 JWTs |
-| `vsql_rest.jwt_public_key` | STR | `""` | Path to RSA public key for RS256 JWTs |
-| `vsql_rest.schema_ttl` | INT | 60 | Schema cache TTL in seconds |
-| `vsql_rest.max_rows` | INT | 1000 | Default row cap when no ?limit given |
+`g_sys_vars` in `src/vsql_rest.cc` registers every variable with its type,
+default, and range; `g_worker` there adds `vsql_rest.vsql_rest_enabled`, the
+thread_worker control variable. The README's Installing section documents them
+for users, including the access-control settings `allowed_tables`,
+`allowed_routines`, and `table_methods`.
 
 ## Status vars (SHOW STATUS LIKE 'vsql_rest%')
 
